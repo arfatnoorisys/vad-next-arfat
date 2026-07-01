@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-import { Toaster } from "@/components/ui/sonner";
+import { ClientToaster } from "@/components/ClientToaster";
 
 import "./globals.css";
 
@@ -30,19 +30,14 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
+      suppressHydrationWarning
     >
-      <body className="min-h-[100dvh] bg-[#0F172A] font-sans text-white">
+      <body
+        className="min-h-[100dvh] bg-[#0F172A] font-sans text-white"
+        suppressHydrationWarning
+      >
         {children}
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            classNames: {
-              toast:
-                "border-slate-700 bg-slate-900 text-white shadow-lg rounded-2xl",
-              description: "text-slate-400",
-            },
-          }}
-        />
+        <ClientToaster />
       </body>
     </html>
   );

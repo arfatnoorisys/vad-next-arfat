@@ -25,11 +25,13 @@ function AnimatedMicIcon() {
   return (
     <motion.div
       className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-blue-400/30 bg-blue-500/10 text-blue-300"
+      initial={false}
       animate={{ y: [0, -4, 0] }}
       transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
       aria-hidden
     >
       <motion.span
+        initial={false}
         animate={{ scale: [1, 1.08, 1] }}
         transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
       >
