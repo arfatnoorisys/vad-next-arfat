@@ -1,36 +1,147 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Voice Keyword Extractor
+
+A production-quality browser demo that detects voice activity, records speech chunks, transcribes them with Groq Whisper, extracts keywords with a Groq LLM, and speaks the results with browser text-to-speech.
+
+## Features
+
+- Manual browser-side Voice Activity Detection (VAD) using Web Audio API
+- Records only non-silent speech segments via MediaRecorder
+- Configurable RMS threshold and ~800ms silence cutoff
+- Live canvas waveform visualizer
+- Groq Whisper transcription + LLM keyword extraction
+- Animated keyword chips with category-aware icons
+- Progress timeline for each processing stage
+- Text-to-speech playback of extracted keywords
+- Accessible UI with keyboard focus, ARIA labels, and toast errors
+
+## Tech Stack
+
+- Next.js 16 (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS v4
+- shadcn/ui
+- Lucide React
+- Framer Motion
+- Zod
+- Sonner
+- Groq SDK
+- Web Audio API
+- MediaRecorder API
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment
+
+Copy the example env file and add your Groq API key:
+
+```bash
+cp .env.example .env.local
+```
+
+Set:
+
+```env
+GROQ_API_KEY=your_groq_api_key_here
+```
+
+Get a key at [https://console.groq.com](https://console.groq.com).
+
+### 3. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 4. Build for production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## How It Works
 
-To learn more about Next.js, take a look at the following resources:
+1. Click the microphone button to request mic permission and start listening.
+2. `VoiceActivityDetector` monitors RMS amplitude from an `AnalyserNode`.
+3. When volume exceeds the threshold, `AudioRecorder` starts capturing audio.
+4. After ~800ms of silence, recording stops and the blob uploads to `/api/audio/analyze`.
+5. The API transcribes audio with Groq Whisper and extracts up to 8 keywords with a Groq LLM.
+6. The UI reveals the transcript and animated keyword chips.
+7. Browser `SpeechSynthesis` reads the keywords aloud.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Project Structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+src/
+  app/
+    api/audio/analyze/route.ts
+    globals.css
+    layout.tsx
+    page.tsx
+  actions/
+    analyzeAudio.ts
+  components/
+    AudioVisualizer.tsx
+    KeywordChip.tsx
+    MicButton.tsx
+    StatusIndicator.tsx
+    Timeline.tsx
+    TranscriptCard.tsx
+    VoiceKeywordExtractor.tsx
+    ui/
+  features/
+    audio/
+      AudioRecorder.ts
+      VoiceActivityDetector.ts
+      speech.ts
+  hooks/
+    useRecorder.ts
+    useSpeech.ts
+  lib/
+    utils.ts
+  schemas/
+    analysis.ts
+    keywords.ts
+  services/
+    groq.ts
+    keyword.ts
+  types/
+    analysis.ts
+    audio.ts
+  utils/
+    audio.ts
+```
 
-## Deploy on Vercel
+## API
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### `POST /api/audio/analyze`
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Request:** `multipart/form-data` with an `audio` file field.
+
+**Response:**
+
+```json
+{
+  "transcript": "I need to see a doctor about my insurance appointment.",
+  "keywords": ["doctor", "insurance", "appointment"]
+}
+```
+
+## Notes
+
+- Microphone access requires HTTPS or `localhost`.
+- Speech synthesis support varies by browser and OS voice packs.
+- Adjust the sensitivity slider if your environment is noisy or very quiet.
+
+## License
+
+MIT
